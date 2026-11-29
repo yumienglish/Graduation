@@ -232,8 +232,8 @@ function yaHome(){
   else done();
 }
 
-// Tuần đang mở = tuần mới nhất đã mở theo ngày (không phải tuần cũ nhất chưa xong)
-const thisWeek = d => d.states.filter(x => x.w === Math.max(...d.states.map(y => y.w)));
+// Graduation mở các màn CÙNG LÚC (cô chọn 29/11): "tuần này" = mọi màn đang mở → nút/PLAY trỏ màn đầu tiên chưa xong, màn chưa làm là "New" (không "Missed")
+const thisWeek = d => d.states;
 // Nút TO duy nhất trong thẻ chào: mở thẳng bài của tuần đang mở (xong rồi → Review, hoặc trỏ tới bài cũ đang làm lại dở)
 function weekBtn(d){
   if (!d.states.length) return '';
