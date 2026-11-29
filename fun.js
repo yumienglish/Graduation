@@ -29,7 +29,7 @@ function sfx(kind){
 function paintSnd(){
   const b = document.getElementById('sndBtn'); if (!b) return;
   b.textContent = soundOn() ? '🔊' : '🔇';
-  b.title = soundOn() ? 'Tắt âm thanh' : 'Bật âm thanh';
+  b.title = soundOn() ? 'Sound off' : 'Sound on';
 }
 (function(){
   const b = document.getElementById('sndBtn'); if (!b) return;
@@ -56,8 +56,7 @@ function confetti(n){
 // gọi sau khi nộp bài (app.js)
 function afterSubmit(){
   const r = S.r2 || S.r1;
-  if (S.phase === 'done' && r && r.score === r.total){ confetti(); sfx('win'); }
-  else sfx('ok');
+  sfx(S.phase === 'done' && r && r.score === r.total ? 'win' : 'ok'); // không pháo giấy: không che điểm vừa nộp
   if (S.phase === 'done') setTimeout(checkBadges, 2200);
 }
 
@@ -106,46 +105,43 @@ function sideQuestCard(){
   const qs = SIDEQUESTS.filter(x => x.week <= OPEN_WEEK || PREVIEW); if (!qs.length) return '';
   return `<section class="card sqc"><h2>🎬 Side quests <small>Watch · answer · copy new words</small></h2><div class="sqgrid">${qs.map(x => {
     const s = lsGet('grad-sq-' + x.id) || {}, r = s.r2 || s.r1;
-    const tag = s.phase === 'done' ? `<span class="sst">${starRow(starsOf(s))} ${r ? r.score + '/' + r.total : ''}</span>` : s.startedAt ? '<span class="sst warn">⏳ In progress</span>' : '<span class="sst new">🆕 New</span>';
+    const r1 = s.r1 || r, tag = s.phase === 'done' ? `<span class="sst">${starRow(starsOf(s))} ${r1 ? r1.score + '/' + r1.total : ''}</span>` : s.startedAt ? '<span class="sst warn">⏳ In progress</span>' : '<span class="sst new">🆕 New</span>';
     return `<a class="sqi" href="?sq=${encodeURIComponent(x.id)}${PREVIEW ? '&preview' : ''}"><span class="sqth" style="background-image:url('https://drive.google.com/thumbnail?id=${encodeURIComponent(x.video)}&sz=w480')"><i>▶</i>${x.mins ? `<em>${x.mins} min</em>` : ''}</span><b>${esc(x.title)}</b>${tag}</a>`; }).join('')}</div></section>`;
 }
 function sqVideo(L){
   return `<div class="sqvid"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(L.video)}/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
-    <div class="note">🎬 Xem hết video trước, rồi làm các câu hỏi bên dưới. Nhớ chép từ mới vào vở nha!</div>`;
+    <div class="note">🎬 Watch the whole video first, then answer the questions below.${trv('Xem hết video trước, rồi làm các câu hỏi bên dưới. Nhớ chép từ mới vào vở nha!')}</div>`;
 }
 
 /* ---------- Huy hiệu ---------- */
 const BADGES = [
-  { id: 'first', img: 1, icon: '🗺️', name: 'Explorer', vi: 'Làm xong bài đầu tiên', test: d => d.done >= 1 },
-  { id: 'focus', img: 2, icon: '🎯', name: 'Super Focus', vi: 'Làm xong 1 bài mà không rời trang lần nào',
+  { id: 'first', img: 1, icon: '🗺️', name: 'Explorer', en: 'Finish your first lesson', test: d => d.done >= 1 },
+  { id: 'focus', img: 2, icon: '🎯', name: 'Super Focus', en: 'Finish a lesson without leaving the page',
     test: d => d.states.some(x => x.s.phase === 'done' && x.s.r1 && !x.s.r1.leaves && (!x.s.r2 || x.s.r2.leaves === x.s.r1.leaves)) },
-  { id: 'perfect', img: 3, icon: '💯', name: 'Perfect!', vi: 'Đúng hết ngay lần nộp đầu', test: d => d.states.some(x => x.s.r1 && x.s.r1.total && x.s.r1.score === x.s.r1.total) },
-  { id: 'never', img: 4, icon: '🔁', name: 'Never Give Up', vi: 'Làm lại câu sai và sửa đúng hết', test: d => d.states.some(x => x.s.r2 && x.s.r2.score === x.s.r2.total) },
-  { id: 'quick', img: 5, icon: '⚡', name: 'Quick Thinker', vi: 'Đạt 10/10 trong Quick review', test: d => d.rev.best >= 10 },
-  { id: 'streak', img: 6, icon: '🔥', name: '3-Week Streak', vi: 'Làm xong bài 3 tuần liên tiếp', test: d => d.maxStreak >= 3 },
-  { id: 'stars', img: 7, icon: '🌟', name: 'Star Collector', vi: 'Có 15 sao', test: d => d.stars >= 15 },
-  { id: 'words', img: 8, icon: '📚', name: 'Word Hunter', vi: 'Học được 60 từ mới', test: d => d.words >= 60 },
+  { id: 'perfect', img: 3, icon: '💯', name: 'Perfect!', en: 'All correct on try 1', test: d => d.states.some(x => x.s.r1 && x.s.r1.total && x.s.r1.score === x.s.r1.total) },
+  { id: 'never', img: 4, icon: '🔁', name: 'Never Give Up', en: 'Fix every mistake on try 2', test: d => d.states.some(x => x.s.r2 && x.s.r2.score === x.s.r2.total) },
+  { id: 'quick', img: 5, icon: '⚡', name: 'Quick Thinker', en: '10/10 in Quick review', test: d => d.rev.best >= 10 },
+  { id: 'streak', img: 6, icon: '🔥', name: '3-Week Streak', en: 'Finish 3 weeks in a row', test: d => d.maxStreak >= 3 },
+  { id: 'stars', img: 7, icon: '🌟', name: 'Star Collector', en: 'Collect 15 stars', test: d => d.stars >= 15 },
+  { id: 'words', img: 8, icon: '📚', name: 'Word Hunter', en: 'Learn 60 new words', test: d => d.words >= 60 },
 ];
 const badgeImg = b => `<img class="bi" src="img/ui/badge-${b.img}.webp" alt="${b.icon}">`;
 const earnedBadges = d => BADGES.filter(b => b.test(d)).map(b => b.id);
+// thu gọn: 1 dòng "🏅 Achievements 2/8 ▸", bấm mới mở lưới icon nhỏ
 function badgesHtml(d){
   const got = earnedBadges(d);
-  return `<section class="card badges"><h2>🏆 Achievements <span class="bcount">${got.length}/${BADGES.length}</span></h2>
+  return `<details class="card badges"><summary>🏅 Achievements <span class="bcount">${got.length}/${BADGES.length}</span> <span class="bmore">▸</span></summary>
     <div class="bgrid">${BADGES.map(b => { const on = got.includes(b.id);
-      return `<div class="bdg${on ? ' on' : ''}"><span class="bwrap">${badgeImg(b)}${on ? '' : '<i class="block">🔒</i>'}</span><b>${b.name}</b><small>${b.vi}</small></div>`; }).join('')}</div></section>`;
+      return `<div class="bdg${on ? ' on' : ''}"><span class="bwrap">${badgeImg(b)}${on ? '' : '<i class="block">🔒</i>'}</span><b>${b.name}</b><small>${b.en}</small></div>`; }).join('')}</div></details>`;
 }
-// huy hiệu mới → màn chúc mừng
+// huy hiệu mới → toast nhỏ (không chặn, tự tắt, không pháo giấy, đặt dưới màn hình để không che điểm)
 function checkBadges(){
   const d = gameData(), got = earnedBadges(d), seen = lsGet(BADGE_KEY) || [];
   const fresh = got.filter(id => !seen.includes(id));
   if (!fresh.length) return;
   lsSet(BADGE_KEY, seen.concat(fresh));
-  const ov = document.createElement('div'); ov.className = 'fxov';
-  ov.innerHTML = `<div class="fxcard"><img class="fxmas" src="img/ui/mascot-2.webp" alt=""><div class="fxt">🏅 New badge${fresh.length > 1 ? 's' : ''}!</div>
-    ${fresh.map(id => { const b = BADGES.find(x => x.id === id); return `<div class="fxb">${badgeImg(b)}<div><b>${b.name}</b><small>${b.vi}</small></div></div>`; }).join('')}
-    <button class="btn orange" type="button">Yay! 🎉</button></div>`;
-  ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('button')) ov.remove(); });
-  document.body.appendChild(ov); confetti(110); sfx('badge');
+  toast(`🏅 New badge${fresh.length > 1 ? 's' : ''}: ${fresh.map(id => BADGES.find(x => x.id === id).name).join(', ')}`, 2600, 'low');
+  sfx('badge');
 }
 
 /* ---------- Bản đồ phiêu lưu ---------- */
@@ -153,8 +149,10 @@ const ZONES = [['🌴', '🌊'], ['🌲', '🍄'], ['🏔️', '🦅'], ['🌵',
 const XS = [50, 76, 50, 24];
 function mapHtml(d){
   const me = lsGet(ME_KEY) || {};
-  const cur = d.states.find(x => x.s.phase !== 'done') || null;
-  const here = cur || d.states[d.states.length - 1];
+  // PLAY/sáng/avatar ở TUẦN ĐANG MỞ (tuần mới nhất đã mở), không phải tuần cũ nhất chưa xong
+  const tw = typeof thisWeek === 'function' ? thisWeek(d) : d.states;
+  const cur = tw.find(x => x.s.phase !== 'done') || null;
+  const here = cur || tw[tw.length - 1] || d.states[d.states.length - 1];
   const rows = d.states.map(x => ({ x }));
   if (LESSONS[OPEN_WEEK + 1]) rows.push({ lock: OPEN_WEEK + 1 });
   // Boss: đã mở → đứng sau tuần B.after; chưa mở → hiện Boss kế tiếp (khoá) trước đích
@@ -174,10 +172,10 @@ function mapHtml(d){
           <span class="node"><img src="img/ui/${B.img}.webp" alt="🐉" onerror="this.src='img/ui/node-4.webp'">${r.open && !win ? '<em class="go">⚔️ Fight</em>' : ''}</span>
           <span class="slab"><b>BOSS ${n} · ${esc(B.name)}</b><span>${r.open ? (win ? '✔ Defeated' : r.rec ? 'Try again!' : 'Mini mock test') : 'Opens after Week ' + B.after}</span>${r.rec ? `<span class="sst">Best ${r.rec.best}/${B.qs.length}</span>` : ''}</span></a></div>`; }
       if (r.lock) return `<div class="mrow">${deco}<div class="st lock" style="left:${X}%"><span class="node"><img src="img/ui/node-3.webp" alt=""></span><span class="slab"><b>STAGE ${r.lock}</b><span>Unlocks soon!</span></span></div></div>`;
-      const { w, b, L, s } = r.x, res = s.r2 || s.r1;
+      const { w, b, L, s } = r.x, res = s.r1 || s.r2; // điểm = lần 1
       const tag = s.phase === 'done' ? `<span class="sst">${starRow(starsOf(s))}${res ? ' ' + res.score + '/' + res.total : ''}</span>`
-        : s.phase === 'retry' || s.phase === 'review' ? '<span class="sst warn">✏️ Làm lại câu sai</span>'
-        : s.startedAt ? '<span class="sst">⏳ In progress</span>' : '<span class="sst new">🆕 New</span>';
+        : s.phase === 'retry' || s.phase === 'review' ? '<span class="sst warn">✏️ Fix wrong answers</span>'
+        : s.startedAt ? '<span class="sst">⏳ In progress</span>' : tw.includes(r.x) ? '<span class="sst new">🆕 New</span>' : '<span class="sst miss">Missed</span>';
       const isHere = here === r.x;
       return `<div class="mrow">${deco}<a class="st${s.phase === 'done' ? ' done' : ''}${cur === r.x ? ' cur' : ''}" style="left:${X}%" href="?w=${w}&b=${b}">
         ${isHere ? `<span class="me">${avHtml(me.av || AVATARS[0], 'av')}</span>` : ''}
@@ -202,11 +200,11 @@ window.addEventListener('resize', () => { if (!LESSON) drawMap(); });
 
 /* ---------- Quick review: 10 từ / 60 giây ---------- */
 function reviewCard(d){
-  const ok = d.pool.length >= 4;
-  return `<section class="card qr${ok ? '' : ' off'}"><img class="qri" src="img/ui/qr-1.webp" alt="⚡">
-    <div class="qrt"><b>Quick review</b><span>${ok ? `${Math.min(10, d.pool.length)} words · 60 seconds · win up to ⭐⭐⭐` : 'Làm xong 1 bài để mở khoá trò chơi ôn từ!'}</span>
+  const ok = d.pool.length >= 4; if (!ok) return ''; // khoá → ẩn hẳn
+  return `<section class="card qr"><img class="qri" src="img/ui/qr-1.webp" alt="⚡">
+    <div class="qrt"><b>Quick review</b><span>${Math.min(10, d.pool.length)} words · 60 seconds · win up to ⭐⭐⭐</span>
     ${d.rev.plays ? `<small>Best: ${d.rev.best}/10 · Played ${d.rev.plays}×</small>` : ''}</div>
-    <button class="btn orange" id="qrBtn" type="button"${ok ? '' : ' disabled'}>Play ▶</button></section>`;
+    <button class="btn orange" id="qrBtn" type="button">Play ▶</button></section>`;
 }
 const today = () => new Date().toLocaleDateString('en-CA');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -263,7 +261,7 @@ function startReview(){
     body.innerHTML = `<div class="gend"><img class="gmas" src="img/ui/mascot-${st >= 2 ? 2 : 3}.webp" alt=""><div class="gbig">${G.score} / ${Q.length}</div>
       <div class="gst">${[1, 2, 3].map(i => `<span class="${i <= st ? '' : 'off'}">⭐</span>`).join('')}</div>
       <p>${G.score === Q.length ? 'Amazing! You know them all! 🏆' : G.score >= Q.length * .7 ? 'Great job! Keep it up! 💪' : 'Good try! Play again to remember more. 🌱'}</p>
-      <p class="muted small">${gain ? `+${gain} ⭐ added to your stars` : st ? 'Hôm nay em đã nhận đủ sao ôn từ (3 lượt). Vẫn chơi tiếp để nhớ từ nhé!' : ''}</p>
+      <p class="muted small">${gain ? `+${gain} ⭐ added to your stars` : st ? 'You got all of today’s review stars (3 rounds). Keep playing to remember the words!' + trv('Hôm nay em đã nhận đủ sao ôn từ (3 lượt).') : ''}</p>
       <div class="gbtns"><button class="btn" type="button" id="gAgain">Play again 🔁</button><button class="btn lite" type="button" id="gClose">Close</button></div></div>`;
     if (st === 3){ confetti(); sfx('win'); } else sfx('ok');
     body.querySelector('#gAgain').onclick = () => { clearInterval(G.timer); ov.remove(); document.removeEventListener('keydown', onKey); startReview(); };

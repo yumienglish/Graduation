@@ -9,7 +9,7 @@
        [[X]]          chỗ trống điền câu (bài có sents: X = chữ cái A–H của câu đúng)
        {{khoá}} / {{khoá|chữ hiện}}  từ mới tô vàng (chạm xem nghĩa + máy đọc), khoá phải có trong VOCAB
        <span class="exv">…</span>    câu ví dụ (0) đã điền sẵn
-   • h: gợi ý tiếng Việt, chỉ hiện khi làm lại câu sai, KHÔNG ghi đáp án (mảng = 1 gợi ý / chỗ trống trong đoạn).
+   • tip / tipVi: mẹo (câu tiếng Anh + dòng dịch nhỏ). h: gợi ý tiếng Việt, chỉ hiện khi làm lại câu sai, KHÔNG ghi đáp án (mảng = 1 gợi ý / chỗ trống trong đoạn).
    • newWords = ô New words (copy: false = chỉ học, không bắt chép vở).
    ===================================================================== */
 // mở cả 2 màn (cô chọn 25/11)
@@ -56,7 +56,7 @@ const T1_NEW = ['secure', 'boost', 'likelihood', 'outlook', 'seasoned', 'juggle'
 const T1_RP2 = { id: 't1rp2', type: 'text', drag: true, part: 'Test 1',
   title: 'Reading Part 2: Want to join the jet set?',
   how: 'Seven sentences have been removed from the article. Choose from the sentences A–H the one which fits each gap (1–7). There is one extra sentence which you do not need to use.',
-  tip: 'Đọc cả đoạn, chọn câu khớp với ý <b>cả trước và sau</b> chỗ trống. Chú ý từ nối và đại từ (it, this, they…).',
+  tip: 'The sentence must fit <b>before and after</b> the gap. Watch linking words and pronouns (it, this, they…).', tipVi: 'Đọc cả đoạn, chọn câu khớp với ý cả trước và sau chỗ trống. Chú ý từ nối và đại từ.',
   sents: [
     'On the other hand, it does bring personal benefits, and it also has a dramatic effect on promotion prospects.',
     'Making travel your first requirement is not the way to choose a career.',
@@ -88,7 +88,7 @@ const T1_RP2 = { id: 't1rp2', type: 'text', drag: true, part: 'Test 1',
 const T1_UOE1 = { id: 't1uoe1', type: 'text', part: 'Test 1',
   title: 'Use of English Part 1: Multitasking children',
   how: 'Read the text and choose the answer (A, B, C or D) which best fits each gap. There is an example at the beginning (0).',
-  tip: 'Đọc cả câu (và câu sau) rồi mới chọn. Nhiều câu kiểm tra cụm từ cố định (collocation) và giới từ đi kèm.',
+  tip: 'Read the whole sentence first. Many gaps test collocations and fixed phrases.', tipVi: 'Đọc cả câu (và câu sau) rồi mới chọn. Nhiều câu kiểm tra cụm từ cố định và giới từ đi kèm.',
   paras: [
     { t: '<b class="ph">Multitasking children</b>' },
     { t: 'The trend for children to {{multitask}} by {{juggle|juggling}} all sorts of electronic gadgets at the same time is <span class="exv">seriously</span> damaging their levels of concentration, scientists have warned. ((*Rocketing/Heightening/Ascending/Leaping)) use of the Internet, iPods, mobile phones and DVDs ((stands/rests/*lies/sits)) behind that {{finding}}. Scientists have ((assured/guaranteed/authorized/*confirmed)) the belief of many parents that it is impossible to concentrate on more than one thing at the same time. They found that children ((engaging/*tackling/attending/undergoing)) homework while sending messages via the Internet can ((turn/come/use/*end)) up spending 50% longer than if they had done each task ((*separately/distinctly/apart/aside)).',
@@ -155,7 +155,7 @@ const T2_NEW = ['sway', 'awkward', 'adolescent', 'physique', 'scramble', 'watchf
 const T2_RP2 = { id: 't2rp2', type: 'text', drag: true, part: 'Test 2',
   title: 'Reading Part 2: The Tower and the Glory',
   how: 'Seven sentences have been removed from the article. Choose from the sentences A–H the one which fits each gap (1–7). There is one extra sentence which you do not need to use.',
-  tip: 'Đọc cả đoạn, chọn câu khớp với ý <b>cả trước và sau</b> chỗ trống. Chú ý từ nối và đại từ (it, this, they…).',
+  tip: 'The sentence must fit <b>before and after</b> the gap. Watch linking words and pronouns (it, this, they…).', tipVi: 'Đọc cả đoạn, chọn câu khớp với ý cả trước và sau chỗ trống. Chú ý từ nối và đại từ.',
   sents: [
     'The best I could hope for was to be at the bottom, but even that honour has to be earned.',
     'So I knew that everyone at the training session that night would have cheered with {{good-natured}} delight if I had done that.',
@@ -188,7 +188,7 @@ const T2_RP2 = { id: 't2rp2', type: 'text', drag: true, part: 'Test 2',
 const T2_UOE1 = { id: 't2uoe1', type: 'text', part: 'Test 2',
   title: 'Use of English Part 1: Britain’s first shopping centre',
   how: 'Read the text and choose the answer (A, B, C or D) which best fits each gap. There is an example at the beginning (0).',
-  tip: 'Đọc cả câu (và câu sau) rồi mới chọn. Nhiều câu kiểm tra cụm từ cố định (collocation) và giới từ đi kèm.',
+  tip: 'Read the whole sentence first. Many gaps test collocations and fixed phrases.', tipVi: 'Đọc cả câu (và câu sau) rồi mới chọn. Nhiều câu kiểm tra cụm từ cố định và giới từ đi kèm.',
   paras: [
     { t: '<b class="ph">Britain’s first shopping centre</b>' },
     { t: 'Brent Cross Shopping Centre in London recently celebrated its 30th anniversary, <span class="exv">rewarding</span> 36 staff who have worked there since it opened with gifts. Brent Cross was the first {{large-scale}} indoor shopping centre in Britain and many ((estimated/awaited/assessed/*predicted)) it would be a ((whole/*complete/full/true)) failure. Instead, the centre, with its 75 stores, started a shopping ((novelty/alteration/conversion/*revolution)) in Britain.',
@@ -245,7 +245,7 @@ const T3_NEW = ['apprenticeship', 'enhancement', 'integrate', 'intellectual', 's
 const T3_RP2 = { id: 't3rp2', type: 'text', drag: true, part: 'Test 3',
   title: 'Reading Part 2: Martial Arts Classes',
   how: 'Seven sentences have been removed from the article. Choose from the sentences A–H the one which fits each gap (1–7). There is one extra sentence which you do not need to use.',
-  tip: 'Đọc cả đoạn, chọn câu khớp với ý <b>cả trước và sau</b> chỗ trống. Chú ý từ nối và đại từ (it, this, they…).',
+  tip: 'The sentence must fit <b>before and after</b> the gap. Watch linking words and pronouns (it, this, they…).', tipVi: 'Đọc cả đoạn, chọn câu khớp với ý cả trước và sau chỗ trống. Chú ý từ nối và đại từ.',
   sents: [
     'By doing this, they are able to respond to an attack with {{relative ease}}.',
     'If that were the case, the stronger, bigger person would always win.',
@@ -278,7 +278,7 @@ const T3_RP2 = { id: 't3rp2', type: 'text', drag: true, part: 'Test 3',
 const T3_UOE1 = { id: 't3uoe1', type: 'text', part: 'Test 3',
   title: 'Use of English Part 1: Neighbours influence buying decisions',
   how: 'Read the text and choose the answer (A, B, C or D) which best fits each gap. There is an example at the beginning (0).',
-  tip: 'Đọc cả câu (và câu sau) rồi mới chọn. Nhiều câu kiểm tra cụm từ cố định (collocation) và giới từ đi kèm.',
+  tip: 'Read the whole sentence first. Many gaps test collocations and fixed phrases.', tipVi: 'Đọc cả câu (và câu sau) rồi mới chọn. Nhiều câu kiểm tra cụm từ cố định và giới từ đi kèm.',
   paras: [
     { t: '<b class="ph">Neighbours influence buying decisions</b>' },
     { t: 'However {{objective}} we <span class="exv">believe</span> ourselves to be, most of us do not judge a product {{solely}} on its {{merit|merits}}, considering quality, value and style before making a decision. ((What’s more/*Instead/Unlike/In place)), we are easily influenced by the people around us.',
@@ -338,7 +338,7 @@ const T4_NEW = ['terrain', 'compile', 'vanish', 'denote', 'prospective', 'sprawl
 const T4_RP2 = { id: 't4rp2', type: 'text', drag: true, part: 'Test 4',
   title: 'Reading Part 2: Maps of the stars',
   how: 'Seven sentences have been removed from the article. Choose from the sentences A–H the one which fits each gap (1–7). There is one extra sentence which you do not need to use.',
-  tip: 'Đọc cả đoạn, chọn câu khớp với ý <b>cả trước và sau</b> chỗ trống. Chú ý từ nối và đại từ (it, this, they…).',
+  tip: 'The sentence must fit <b>before and after</b> the gap. Watch linking words and pronouns (it, this, they…).', tipVi: 'Đọc cả đoạn, chọn câu khớp với ý cả trước và sau chỗ trống. Chú ý từ nối và đại từ.',
   sents: [
     'As they do so, they give advice to the tourists on star safaris through the lime green landscape of Beverly Hills.',
     'Studios like Paramount published the names and addresses of its stars on theirs, and businesses distributed them as a {{promotional}} {{gimmick}}.',
@@ -371,7 +371,7 @@ const T4_RP2 = { id: 't4rp2', type: 'text', drag: true, part: 'Test 4',
 const T4_UOE1 = { id: 't4uoe1', type: 'text', part: 'Test 4',
   title: 'Use of English Part 1: She studies while he plays',
   how: 'Read the text and choose the answer (A, B, C or D) which best fits each gap. There is an example at the beginning (0).',
-  tip: 'Đọc cả câu (và câu sau) rồi mới chọn. Nhiều câu kiểm tra cụm từ cố định (collocation) và giới từ đi kèm.',
+  tip: 'Read the whole sentence first. Many gaps test collocations and fixed phrases.', tipVi: 'Đọc cả câu (và câu sau) rồi mới chọn. Nhiều câu kiểm tra cụm từ cố định và giới từ đi kèm.',
   paras: [
     { t: '<b class="ph">She studies while he plays: true of children and chimps</b>' },
     { t: 'Little girls watch and learn, little boys don’t pay <span class="exv">attention</span> and play around. At least, this seems to be the ((*case/matter/fact/event)) with chimpanzees, according to new research.',

@@ -194,6 +194,8 @@ function battleAnswers(q){
   return { type: 'type', check: v => t.kind === 'noun' ? nounCheck(v, t.sg, t.pl).ok : t.alts.some(a => f(a) === f(v)),
     answer: t.kind === 'noun' ? tokText(t) : t.alts[0] };
 }
+// hướng dẫn ngắn trong trận (không lặp lại cả đoạn đề thi ở mỗi câu)
+const battleHow = q => q.e.sents ? 'Choose the sentence that fits the gap.' : q.e.type === 'text' && q.tok.kind === 'ch' ? 'Choose the word that best fits the gap.' : plain(q.e.how || '');
 const correctOf = q => q.tok.kind === 'ch' ? q.tok.correct.map(i => plain(unv(q.tok.opts[i]))).join(' + ') : q.tok.kind === 'noun' ? tokText(q.tok) : q.tok.alts[0];
 
 /* ---------- Khung hình nhân vật (tools/chatgpt/frames.mjs): [rộng, cao] tính theo % chiều cao tư thế đứng thủ ---------- */
@@ -417,7 +419,8 @@ function startBattle(cfg){
   const totalW = qs.reduce((s, q) => s + (q.ult ? 2 : 1), 0);
   const B = { i: 0, ehp: 100, php: 100, combo: 0, maxCombo: 0, res: [], lost: 0, ki: 0, shield: false, supers: 0, blocks: 0, busy: false, startedAt: new Date().toISOString(), over: false };
   window.__BT = B; // để kiểm thử tự động
-  const pname = String(me.name || 'You').trim().split(/\s+/).pop();
+  // đăng nhập → nickname (giống "Hi …" ở trang chủ); chưa đăng nhập → tên cuối của họ tên
+  const pname = window.YumiAuth && YumiAuth.me && YumiAuth.me() ? YumiAuth.me().name : String(me.name || 'You').trim().split(/\s+/).pop();
   const ov = document.createElement('div'); ov.className = 'bt'; ov.id = 'bt';
   ov.innerHTML = `
     <div class="ar" id="btAr">
@@ -477,7 +480,7 @@ function startBattle(cfg){
   document.addEventListener('keydown', onKey);
   $('#btSnd').onclick = () => { lsSet(SND_KEY, !soundOn()); $('#btSnd').textContent = soundOn() ? '🔊' : '🔇'; if (soundOn()){ loadSfx(); if (!B.done) startMusic(); } else stopMusic(); paintSnd(); };
   ov.querySelector('.bt-x').onclick = () => { if (B.done || confirmQuit()) close(); };
-  function confirmQuit(){ return window.confirm('Thoát trận? Kết quả trận này sẽ không được tính.'); }
+  function confirmQuit(){ return window.confirm('Quit this fight? This round will not count. (Thoát trận? Kết quả trận này sẽ không được tính.)'); }
   const lockUI = on => $$('#btQ .bt-opt, #btQ .bt-in, #btQ button').forEach(x => { if (on) x.disabled = true; else if (!B.cur.lock) x.disabled = false; });
 
   function show(){
@@ -485,7 +488,7 @@ function startBattle(cfg){
     $('#btCount').textContent = `${B.i + 1} / ${qs.length}`;
     $('#btQ').innerHTML = `
       ${q.ult ? '<div class="bt-ulttag">⚡ ULTIMATE QUESTION · ×2 damage</div>' : ''}
-      <div class="bt-how">${esc(plain(q.e.how || ''))}${q.L ? ` <span class="bt-src">· ${esc(q.L.kind)} ${esc(q.L.code)}</span>` : ''}</div>
+      <div class="bt-how">${esc(battleHow(q))}${q.L ? ` <span class="bt-src">· ${esc(q.L.code)}</span>` : ''}</div>
       ${q.e.box && !q.e.drag ? `<div class="bt-box">${q.e.box.map(w => w.startsWith('~') ? '' : `<span>${esc(plain(unv(w)))}</span>`).join('')}</div>` : ''}
       <div class="bt-sent">${battleSentence(q)}</div>
       ${A.type === 'opt'
@@ -609,13 +612,14 @@ function startRevenge(){
       batSave(st);
       sendBattle(`FCE Graduation Revenge – ${today()}`, 'FCE Revenge', out);
       const left = revengePool().length;
-      return { msg: `${out.res.filter(r => r.ok).length} mistakes defeated${gain ? ' · +1 ⭐' : ''}. ${left ? `Còn <b>${left}</b> câu sai đang chờ em báo thù.` : 'Không còn câu sai nào. Đỉnh! 🏆'}`, again: left ? startRevenge : null };
+      return { msg: `${out.res.filter(r => r.ok).length} mistakes defeated${gain ? ' · +1 ⭐' : ''}. ${left ? `<b>${left}</b> mistakes still waiting for revenge.` : 'No mistakes left. Awesome! 🏆'}`, again: left ? startRevenge : null };
     } });
 }
 function revengeCard(){
   const n = revengePool().length, st = batState();
-  return `<section class="card rvg${n ? '' : ' off'}"><img class="rvgi" src="img/ui/enemy-1.webp" alt="👻" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rvge',textContent:'👻'}))">
-    <div class="qrt"><b>Revenge mode</b><span>${n ? `<b>${n}</b> old mistake${n > 1 ? 's' : ''} waiting for revenge ⚔️` : 'Không có câu sai nào để báo thù. Làm bài xong sẽ mở!'}</span>
+  if (!n) return ''; // khoá → ẩn hẳn
+  return `<section class="card rvg"><img class="rvgi" src="img/ui/enemy-1.webp" alt="👻" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rvge',textContent:'👻'}))">
+    <div class="qrt"><b>Revenge mode</b><span>${n ? `<b>${n}</b> old mistake${n > 1 ? 's' : ''} waiting for revenge ⚔️` : ''}</span>
     ${st.fights ? `<small>Defeated ${Object.keys(st.beaten).length} mistakes · ${st.wins} wins</small>` : ''}</div>
     <button class="btn orange" id="rvgBtn" type="button"${n ? '' : ' disabled'}>Fight ⚔️</button></section>`;
 }
