@@ -1096,7 +1096,7 @@ function applyRedo(key){
   qp.delete('lamlai');
   try { history.replaceState(null, '', location.pathname + (qp.toString() ? '?' + qp : '') + location.hash); } catch (e) {} // tải lại trang không xoá nữa
   if (!tok.startsWith(RESET_CODE) || !S.r1) return false;
-  const UK = 'lamlai-used', id = key + ':' + tok, got = lsGet(UK), used = Array.isArray(got) ? got : [];
+  const UK = 'grad-lamlai-used', id = key + ':' + tok, got = lsGet(UK), used = Array.isArray(got) ? got : [];
   if (used.includes(id)) return false;
   used.push(id); lsSet(UK, used);
   S = Object.assign(blank(), { name: S.name, cls: S.cls, redo: (S.redo || 0) + 1 });
@@ -1247,6 +1247,7 @@ window.addEventListener('focus', comeBack);
 
 /* ============ KHỞI ĐỘNG ============ */
 function boot(){
+  if (window.IN_ZALO) return;
   if (YA && !YA.me()){ YA.require(YA_OPTS).then(() => { yaSync(); boot(); }); return; } // bắt đăng nhập trước
   yaSync();
   migrateB2();
