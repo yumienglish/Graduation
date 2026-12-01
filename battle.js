@@ -177,6 +177,14 @@ function battleSentence(q){
   }
   const only = s.replace('\u0001', '').trim() === '';
   let html = only ? '' : esc(s).replace('\u0001', '<span class="bblank">_______</span>');
+  // đoạn văn chỉ có duy nhất chỗ trống (VD T4_RP2 Gap 3 '[[A]]'): lấy câu cuối đoạn trước + câu đầu đoạn sau làm ngữ cảnh
+  if (only && q.e.paras){
+    const pi = q.e.paras.findIndex(p => p.t === q.it.t);
+    const cleanP = p => plain(unv(String(p.t || '').replace(TOK, '…'))).trim();
+    const prevS = pi > 0 ? cleanP(q.e.paras[pi - 1]).split(/(?<=[.!?:’])\s+/).slice(-2).join(' ') : '';
+    const nextS = pi >= 0 && pi + 1 < q.e.paras.length ? cleanP(q.e.paras[pi + 1]).split(/(?<=[.!?:’])\s+/)[0] : '';
+    html = `${prevS ? esc(prevS) + ' ' : ''}<span class="bblank">_______</span>${nextS ? ' ' + esc(nextS) : ''}`;
+  }
   if (q.it.v) html += ` <em class="bv">(${esc(plain(q.it.v))})</em>`;
   if (q.base) html += ` <b class="bbase">${esc(q.base)}</b>`;
   if (q.first) html = `<div class="bfirst">${esc(q.first)}</div><div class="bkey">${esc(q.key)}</div>` + html;
@@ -631,10 +639,11 @@ function startBoss(B){
       const st = batState(), rec = st.boss[B.id] || {};
       const first = !rec.done;
       rec.done = true; rec.best = Math.max(rec.best || 0, out.right); rec.win = rec.win || out.win; rec.at = rec.at || new Date().toISOString();
-      if (out.win && !rec.starred){ rec.starred = true; st.stars += 3; }
+      const gotStars = out.win && !rec.starred;
+      if (gotStars){ rec.starred = true; st.stars += 3; }
       st.boss[B.id] = rec; batSave(st);
       if (first && !PREVIEW) sendBattle(`FCE Graduation Boss – ${B.name}`, 'FCE Boss', out);
-      return { msg: `${PREVIEW ? '👀 Xem trước – không gửi cô. ' : first ? '📩 Cô đã nhận kết quả trận đầu tiên của em. ' : 'Trận luyện tập (không gửi cô). '}${out.win && rec.starred ? '+3 ⭐ · ' : ''}Best: ${rec.best}/${out.total}`, again: () => startBoss(B) };
+      return { msg: `${PREVIEW ? '👀 Xem trước – không gửi cô. ' : first ? '📩 Cô đã nhận kết quả trận đầu tiên của em. ' : 'Trận luyện tập (không gửi cô). '}${gotStars ? '+3 ⭐ · ' : ''}Best: ${rec.best}/${out.total}`, again: () => startBoss(B) };
     } });
 }
 // ô Boss trên bản đồ: trả về các hàng cần chèn sau tuần B.after

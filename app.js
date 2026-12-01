@@ -835,7 +835,8 @@ function focusWrong(on){
   $$('section.card.ex').forEach(sec => {
     const its = $$('[data-item]', sec);
     if (!its.some(x => wrongItems.has(x.dataset.item))){ sec.classList.add('rt-hide'); return; }
-    its.forEach(x => { if (!wrongItems.has(x.dataset.item)) x.classList.add('rt-hide'); });
+    // bài điền câu vào đoạn văn (Reading Part 2): giữ nguyên các đoạn xung quanh để không mất ngữ cảnh
+    if (!sec.querySelector('.dz.dzs')) its.forEach(x => { if (!wrongItems.has(x.dataset.item)) x.classList.add('rt-hide'); });
     $$('.example', sec).forEach(x => x.classList.add('rt-hide'));
     $$('.lg', sec).forEach(g => { if (!$$('[data-item]', g).some(x => wrongItems.has(x.dataset.item))) g.classList.add('rt-hide'); });
   });
@@ -901,7 +902,11 @@ function paintMarks(){
     }
     const R = (S.r2 || S.r1).items[q.k];
     el.value = R.ans || ''; el.disabled = true; el.classList.add(R.ok ? 'ok' : 'bad');
-    if (!R.ok) el.insertAdjacentHTML('afterend', `<span class="sol">→ ${esc(q.tok.kind === 'noun' ? (vowelStart(q.tok.sg) ? 'an ' : 'a ') + q.tok.sg : q.tok.alts[0])}</span>`);
+    if (!R.ok){
+      const cor = q.tok.kind === 'noun' ? (vowelStart(q.tok.sg) ? 'an ' : 'a ') + q.tok.sg : q.tok.alts[0];
+      const sent = q.e.sents && chipsOf(q.e).find(c => c.w === cor);
+      el.insertAdjacentHTML('afterend', `<span class="sol">→ ${esc(cor)}${sent ? ': ' + esc(plain(sent.s)) : ''}</span>`);
+    }
   });
   // gợi ý (chỉ lúc làm lại) gom theo câu
   $$('[data-fix]').forEach(f => { f.innerHTML = ''; });
