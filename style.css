@@ -760,10 +760,11 @@ body.noscroll{overflow:hidden}
 @media (max-width:620px){.bt-opts{grid-template-columns:1fr}.bt-player{min-width:0;padding:6px 10px}.bt-player .av{width:44px;height:44px}.bt-q{max-height:58vh;padding:12px}.bt-enemy{max-height:220px}}
 /* hiệu ứng */
 .bt-flash{position:fixed;inset:0;pointer-events:none;z-index:5;mix-blend-mode:screen}
-.bt-dmg{position:fixed;z-index:6;pointer-events:none;font-family:Rajdhani,Nunito,sans-serif;font-weight:700;font-size:40px;color:#fff;text-shadow:0 0 10px #ff2e88,0 3px 0 #000;white-space:nowrap}
-.bt-dmg.crit{color:#ffc83d;font-size:48px}
-.bt-dmg.ult{color:#ffc83d;font-size:72px;text-shadow:0 0 22px #ffc83d,0 4px 0 #000}
-.bt-dmg.me{color:#ff5277;text-shadow:0 0 10px #ff1744,0 3px 0 #000}
+.bt-dmg{position:fixed;z-index:6;pointer-events:none;font-family:Rajdhani,Nunito,sans-serif;font-weight:900;font-style:italic;font-size:42px;color:#fff;
+  text-shadow:0 1px 0 #c9d4ff,0 2px 0 #4a2060,0 4px 0 #120620,0 7px 14px rgba(0,0,0,.78),0 0 18px rgba(34,227,255,.85);white-space:nowrap}
+.bt-dmg.crit{color:#ffe45c;font-size:52px;text-shadow:0 1px 0 #fff7b2,0 3px 0 #a34d00,0 5px 0 #260d00,0 8px 18px rgba(0,0,0,.8),0 0 24px #ff9d2e}
+.bt-dmg.ult{color:#fff080;font-size:74px;text-shadow:0 2px 0 #ffb300,0 4px 0 #9c2b00,0 7px 0 #1f0600,0 12px 26px rgba(0,0,0,.85),0 0 32px #ffc83d,0 0 56px #ff2e88}
+.bt-dmg.me{color:#ff6088;text-shadow:0 1px 0 #ffb3c6,0 3px 0 #7a0024,0 5px 0 #200008,0 8px 16px rgba(0,0,0,.8),0 0 20px #ff1744}
 .bt-spark{position:fixed;z-index:5;border-radius:50%;pointer-events:none}
 .bt-orb{position:fixed;z-index:5;width:46px;height:46px;border-radius:50%;pointer-events:none;filter:blur(.5px);box-shadow:0 0 30px #22e3ff}
 .bt-beam{position:fixed;z-index:5;height:34px;margin-top:-17px;transform-origin:0 50%;pointer-events:none;border-radius:20px;background:linear-gradient(180deg,transparent,#ffc83d 30%,#fff 50%,#ffc83d 70%,transparent);box-shadow:0 0 40px #ffc83d,0 0 80px #ff7a2e}
@@ -836,26 +837,50 @@ body.rk-5 .av,body.rk-6 .av{animation:rkglow 2s ease-in-out infinite}
 .ex.trans .gw{display:block;width:100%;margin-top:4px}
 .tph{line-height:1.45}
 
-/* ===================== TRẬN ĐẤU KIỂU GAME ĐỐI KHÁNG 2D (25/11) ===================== */
-.bt{background:#06080f;display:flex;flex-direction:column}
-.ar{position:relative;flex:none;height:46vh;min-height:250px;overflow:hidden;border-bottom:2px solid #2b3466;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+/* ===================== TRẬN ĐẤU KIỂU GAME ĐỐI KHÁNG 3D / 2.5D ===================== */
+.bt{background:#05070e;display:flex;flex-direction:column}
+.ar{position:relative;flex:none;height:46vh;min-height:250px;overflow:hidden;border-bottom:2px solid #2b3466;box-shadow:0 8px 32px rgba(0,0,0,.72);perspective:960px;perspective-origin:50% 62%;background:#05070e}
 @media (min-width:700px){.ar{height:58vh}}
-.ar-cam{position:absolute;inset:0;transform-origin:50% 70%;will-change:transform}
-.ar-bg{position:absolute;inset:-3% -7%;background:#0b0f1e center 82%/cover no-repeat;animation:arpan 16s ease-in-out infinite alternate}
-@keyframes arpan{to{transform:translateX(-4%)}}
-.ar-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,8,15,.55),transparent 28%,transparent 72%,rgba(6,8,15,.55))}
-.ar-dark{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 30% 60%,rgba(40,20,0,.35),rgba(3,4,10,.82));opacity:0;transition:opacity .35s;pointer-events:none}
+.ar-cam{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 66%;will-change:transform;transition:filter .12s ease}
+.ar-cam.hit-ab{filter:contrast(1.18) saturate(1.38) drop-shadow(-3px 0 0 rgba(255,30,90,.75)) drop-shadow(3px 0 0 rgba(34,227,255,.75))}
+.ar-bg{position:absolute;inset:-6% -9%;background:#0b0f1e center 80%/cover no-repeat;transform:translateZ(-60px) scale(1.1);animation:arpan 18s ease-in-out infinite alternate;will-change:transform}
+@keyframes arpan{0%{transform:translateZ(-60px) scale(1.1) translateX(1.5%) rotateY(-1deg)}100%{transform:translateZ(-60px) scale(1.1) translateX(-2.5%) rotateY(1.2deg)}}
+.ar-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,14,.62) 0%,rgba(8,12,26,.08) 32%,rgba(8,12,26,.12) 66%,rgba(5,7,14,.82) 100%)}
+/* ánh sáng sân khấu volumetric 3D (chiếu chéo từ 2 bên + sương chiều sâu) */
+.ar-atmo{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:.75;
+  background:radial-gradient(ellipse 52% 65% at 16% 10%,rgba(34,227,255,.22),transparent 68%),
+    radial-gradient(ellipse 52% 65% at 84% 10%,rgba(255,46,136,.24),transparent 68%),
+    linear-gradient(180deg,transparent 52%,rgba(45,60,130,.22) 82%,transparent 100%);animation:atmo 6s ease-in-out infinite alternate}
+@keyframes atmo{0%{opacity:.62}100%{opacity:.9}}
+/* mặt sàn chiến đấu 3D nghiêng có phản chiếu ánh sáng & lưới chiều sâu */
+.ar-floor{position:absolute;left:-22%;right:-22%;bottom:-12%;height:42%;z-index:1;pointer-events:none;transform:rotateX(70deg);transform-origin:50% 100%;
+  background:radial-gradient(ellipse 32% 55% at 28% 58%,rgba(34,227,255,.28),transparent 72%),
+    radial-gradient(ellipse 32% 55% at 72% 58%,rgba(255,46,136,.28),transparent 72%),
+    linear-gradient(rgba(110,200,255,.2) 1px,transparent 1px) 0 0/46px 46px,
+    linear-gradient(90deg,rgba(110,200,255,.16) 1px,transparent 1px) 0 0/46px 46px,
+    linear-gradient(180deg,rgba(12,18,44,0),rgba(8,12,30,.72) 55%,rgba(4,6,16,.92));
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 38%,#000 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 38%,#000 100%)}
+.ar-dark{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 32% 58%,rgba(60,30,4,.32),rgba(2,4,12,.88));opacity:0;transition:opacity .32s;pointer-events:none}
 .bt.ult .ar-dark{opacity:1}
-.ftr{position:absolute;bottom:10%;z-index:2;pointer-events:none}
-.ftr.p{left:5%} .ftr.e{right:5%}
-.ftr img{display:block;max-width:none;object-fit:contain;transform-origin:50% 100%;filter:drop-shadow(0 0 10px rgba(34,227,255,.25))}
-.ftr.e img{filter:drop-shadow(0 0 12px rgba(255,46,136,.3))}
-.ftr.e{display:flex;justify-content:flex-end}
-.ftr[data-pose="idle"] img{animation:breathe 1.5s ease-in-out infinite}
-@keyframes breathe{50%{transform:scaleY(.982) translateY(1%)}}
-.ftr::after{content:"";position:absolute;left:8%;right:8%;bottom:-7px;height:16px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.65),transparent 70%);z-index:-1}
+.ftr{position:absolute;bottom:10%;z-index:2;pointer-events:none;transform-style:preserve-3d;will-change:transform}
+.ftr.p{left:5%} .ftr.e{right:5%;display:flex;justify-content:flex-end}
+.ftr img{display:block;max-width:none;object-fit:contain;transform-origin:50% 100%;will-change:transform,filter;
+  filter:drop-shadow(-3px 6px 12px rgba(0,0,0,.68)) drop-shadow(0 0 14px rgba(34,227,255,.32))}
+.ftr.e img{filter:drop-shadow(3px 6px 14px rgba(0,0,0,.72)) drop-shadow(0 0 16px rgba(255,46,136,.38))}
+.ftr[data-pose="idle"] img{animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(.982) scaleX(1.012) translateY(1%)}}
+/* bóng tiếp đất 2 lớp (bóng đổ thực + quầng phản xạ năng lượng trên mặt sàn) */
+.ftr::before{content:"";position:absolute;left:-6%;right:-6%;bottom:-14px;height:28px;border-radius:50%;z-index:-2;transform:rotateX(55deg);
+  background:radial-gradient(ellipse,rgba(34,227,255,.42) 0%,rgba(34,227,255,.12) 48%,transparent 72%);filter:blur(4px);animation:aura 2.2s ease-in-out infinite alternate}
+.ftr.e::before{background:radial-gradient(ellipse,rgba(255,46,136,.46) 0%,rgba(168,85,247,.16) 48%,transparent 72%)}
+@keyframes aura{0%{opacity:.55;transform:rotateX(55deg) scale(.94)}100%{opacity:1;transform:rotateX(55deg) scale(1.08)}}
+.ftr::after{content:"";position:absolute;left:6%;right:6%;bottom:-8px;height:18px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.85) 0%,rgba(0,0,0,.45) 50%,transparent 74%);z-index:-1}
+/* dư ảnh 3D khi lao tới (dash afterimage) */
+.ftr-ghost{position:absolute;bottom:10%;z-index:1;pointer-events:none;mix-blend-mode:screen;will-change:transform,opacity}
+.ftr-ghost img{display:block;object-fit:contain;filter:brightness(1.5) saturate(1.8) drop-shadow(0 0 12px rgba(34,227,255,.85))}
+.ftr-ghost.e img{filter:brightness(1.4) hue-rotate(-20deg) saturate(1.8) drop-shadow(0 0 14px rgba(255,46,136,.9))}
 .bt-cv{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
-.bt.hurt .ar::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 120px rgba(255,23,68,.8)}
+.bt.hurt .ar::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 140px rgba(255,23,68,.88)}
 /* HUD */
 .bth{position:absolute;left:0;right:0;top:0;z-index:6;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;padding:8px clamp(8px,2vw,24px) 14px;background:linear-gradient(180deg,rgba(6,8,15,.9),rgba(6,8,15,0))}
 .bth-side{min-width:0}
