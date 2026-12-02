@@ -185,7 +185,7 @@ function battleSentence(q){
     const nextS = pi >= 0 && pi + 1 < q.e.paras.length ? cleanP(q.e.paras[pi + 1]).split(/(?<=[.!?:’])\s+/)[0] : '';
     html = `${prevS ? esc(prevS) + ' ' : ''}<span class="bblank">_______</span>${nextS ? ' ' + esc(nextS) : ''}`;
   }
-  if (q.it.v) html += ` <em class="bv">(${esc(plain(q.it.v))})</em>`;
+  if (q.it.v && !/[\u00C0-\u1EF9]/.test(q.it.v)) html += ` <em class="bv">(${esc(plain(q.it.v))})</em>`;
   if (q.base) html += ` <b class="bbase">${esc(q.base)}</b>`;
   if (q.first) html = `<div class="bfirst">${esc(q.first)}</div><div class="bkey">${esc(q.key)}</div>` + html;
   return html;
@@ -843,6 +843,97 @@ async function enemyMove(big){ // trả lời sai → boss lao tới kèm dư �
   if (big){ const cr = fxEl('bt-crack'); cr.animate([{ opacity: .92 }, { opacity: 0 }], { duration: 1250, easing: 'ease-in' }).onfinish = () => cr.remove(); }
   await sleep(160); cam3d({ sc: 1, ms: 300 }); E.pose('idle'); await E.move(0, 260, 'ease-out');
 }
+async function blitzMove(crit){ // Đòn mới của nhân vật: bật nhảy không trung + lao thiên thạch 3D + chém chữ X + lộn ngược về vị trí
+  const P = BT.P, E = BT.E, cam = $('#btCam'), dx = gapPx() * .84;
+  bsfx('whoosh'); P.pose('kick');
+  fxFloorShock(pFeet(), '#22e3ff', 105, 380); fxSmoke(pFeet(), 4, .9);
+  if (P.mv){ P.mv.cancel(); P.mv = null; }
+  // Pha 1: bật nhảy lên không trung kèm dư ảnh
+  cam3d({ sc: 1.08, rx: -3.2, ry: -1.8, origin: '50% 45%', ms: 200 });
+  P.ghost(0);
+  const up = P.el.animate([
+    { transform: 'translate3d(0,0,0) rotateZ(0deg)' },
+    { transform: `translate3d(${dx * .42}px,-86px,32px) rotateY(-12deg) rotateZ(-14deg)` }
+  ], { duration: 190, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' });
+  P.mv = up; P.x = dx * .42;
+  await up.finished.catch(() => {});
+  P.ghost(dx * .42);
+  // Pha 2: lao chéo thiên thạch xuống Boss + tia sét từ không trung
+  const airPt = { x: local(P.img, .6, .5).x, y: local(P.img, .6, .5).y - 75 }, tgt = eChest();
+  fxBolts(airPt, tgt, crit ? '#ffc83d' : '#7ef9ff', crit ? 3 : 2, 260, 3.2);
+  if (P.mv) P.mv.cancel();
+  const dive = P.el.animate([
+    { transform: `translate3d(${dx * .42}px,-86px,32px) rotateY(-12deg) rotateZ(-14deg)` },
+    { transform: `translate3d(${dx}px,0,26px) rotateY(-10deg) rotateZ(8deg)` }
+  ], { duration: 150, easing: 'cubic-bezier(.4,0,1,.8)', fill: 'forwards' });
+  P.mv = dive; P.x = dx;
+  await dive.finished.catch(() => {});
+  cam3d({ sc: 1.12, ry: -3.6, rz: 1.8, origin: '70% 58%', ms: 120 });
+  const p = eChest(), col = crit ? '#ffc83d' : '#ff2e88';
+  fxFlare(p, col, crit ? 240 : 190, 320);
+  fxSlash3d(p, '#22e3ff', -.72, 110, 340, 26);
+  fxSlash3d(p, col, .68, 112, 360, 26);
+  await hitStop(85);
+  bsfx(crit ? 'crit' : 'kick'); chromHit(160);
+  fxImg('hit', p, .3, crit ? 1.15 : .92, 360);
+  fxFloorShock(eFeet(), '#22e3ff', 175, 520); fxFloorShock(eFeet(), col, 130, 440);
+  fxSparks(p, '#ffc83d', 24, 13, Math.PI, 2.2); fxSparks(p, '#22e3ff', 12, 10, Math.PI, 1.6);
+  fxDebris(p, col, 13, 11); fxSmoke(eFeet(), 5, 1.15);
+  E.pose('hurt', 520); E.knock(crit ? 42 : 34, true); shake(cam, crit ? 14 : 11, 340);
+  if (crit) flash('#22e3ff', 220, .25);
+  await sleep(160);
+  // Pha 3: lộn ngược đáp xuống vị trí ban đầu (huỷ sạch animation khi về 0)
+  cam3d({ sc: 1, ms: 280 }); P.pose('idle');
+  if (P.mv) P.mv.cancel();
+  const back = P.el.animate([
+    { transform: `translate3d(${dx}px,0,18px) rotateZ(0deg)` },
+    { transform: `translate3d(${dx * .45}px,-54px,10px) rotateZ(-175deg)`, offset: .5 },
+    { transform: 'translate3d(0,0,0) rotateZ(-360deg)' }
+  ], { duration: 300, easing: 'ease-out', fill: 'none' });
+  P.mv = back; P.x = 0;
+  await back.finished.catch(() => {});
+  if (P.mv === back){ P.el.style.transform = ''; P.mv = null; }
+  fxSmoke(pFeet(), 3, .7);
+}
+async function enemyBeamMove(big){ // Đòn mới của Boss: tụ vòng xoáy tím-đỏ 3D + bắn loạt cầu năng lượng / tia laser địa ngục
+  const P = BT.P, E = BT.E, bt = $('#bt'), cam = $('#btCam');
+  E.pose('atk', 1100); bsfx('charge');
+  const ef = eFeet(), ec = eChest(), pc = pChest(), pf = pFeet();
+  cam3d({ sc: 1.09, ry: -3.6, rx: 1.4, origin: '76% 60%', ms: 340 });
+  FX.add({ type: 'vortex3d', x: ef.x, y: ef.y, r: 86, h: Math.max(150, FX.h * .52), color: '#ff1744', life: 780 });
+  fxFloorShock(ef, '#ff2e88', 155, 480); fxBolts(ef, ec, '#ff5277', 2, 340, 3);
+  fxEmbers(ec, '#ff2e88', 12, false);
+  await sleep(420);
+  cam3d({ sc: big ? 1.12 : 1.06, ry: big ? 4.2 : 2.6, rz: big ? -2 : -1, origin: '28% 58%', ms: 240 });
+  const src = local(E.img, .14, .42);
+  if (big){
+    bsfx('laser');
+    FX.add({ type: 'helixBeam', x1: src.x, y1: src.y, x2: pc.x - 16, y2: pc.y, w: Math.max(18, FX.h * .068), color: '#ff1744', life: 760 });
+    fxBolts(src, pc, '#d946ef', 3, 460, 3.4); fxFlare(src, '#ff1744', 150, 360);
+    await sleep(240);
+  } else {
+    bsfx('zap');
+    for (let i = 0; i < 3; i++){
+      const dy = (i - 1) * 26;
+      setTimeout(() => {
+        FX.add({ type: 'orb3d', x1: src.x, y1: src.y + dy * .4, x2: pc.x, y2: pc.y + dy * .3, r: 22, color: i === 1 ? '#ff1744' : '#c026d3', life: 300 });
+        if (i === 1) fxBolts(src, pc, '#ff5277', 2, 240, 2.6);
+      }, i * 85);
+    }
+    await sleep(420);
+  }
+  await hitStop(big ? 110 : 80);
+  bsfx(big ? 'boom' : 'hurt'); chromHit(big ? 240 : 160);
+  fxFlare(pc, '#ff1744', big ? 280 : 190, 380); fxImg('hit', pc, .3, big ? 1.25 : .9, 380);
+  fxRing(pc, '#ff1744', big ? 180 : 135, 500, .9); fxRing(pc, '#c026d3', big ? 140 : 95, 420, .9);
+  fxFloorShock(pf, '#ff1744', big ? 210 : 145, 540);
+  fxBolts({ x: pc.x, y: 16 }, pf, '#ff5277', big ? 3 : 2, 340, 3.2);
+  fxSparks(pc, '#ff2e88', big ? 34 : 22, 13, 0, 2); fxDebris(pc, '#c026d3', big ? 14 : 9, 10); fxSmoke(pf, 5, 1.15);
+  P.pose('hurt', 660); P.knock(-38, big); shake(cam, big ? 20 : 13, big ? 560 : 380); flash('#ff1744', big ? 440 : 300, big ? .5 : .34);
+  bt.classList.add('hurt'); setTimeout(() => bt.classList.remove('hurt'), 720);
+  if (big){ const cr = fxEl('bt-crack'); cr.animate([{ opacity: .92 }, { opacity: 0 }], { duration: 1250, easing: 'ease-in' }).onfinish = () => cr.remove(); }
+  await sleep(220); cam3d({ sc: 1, ms: 300 }); E.pose('idle');
+}
 async function blockMove(){ // khiên lục giác 3D chặn đòn + tia sét phản lực
   const P = BT.P, E = BT.E, cam = $('#btCam');
   E.pose('atk'); bsfx('whoosh');
@@ -966,7 +1057,8 @@ function startBattle(cfg){
       const before = B.ki; B.ki = Math.min(100, B.ki + (q.ult ? 40 : 20));
       const dmg = Math.round(w / totalW * 100);
       if (q.ult) await superMove('ULTIMATE');
-      else if (B.combo >= 3) await blastMove();
+      else if (B.combo >= 3) await (B.combo % 2 === 0 ? blitzMove(true) : blastMove());
+      else if (B.i % 3 === 2) await blitzMove(false);
       else await strikeMove(B.i % 2 ? 'kick' : 'punch');
       B.ehp = Math.max(0, B.ehp - w / totalW * 100); setHP();
       dmgNum(BT.E.img, (B.combo >= 3 && !q.ult ? 'CRIT ' : '') + '-' + dmg, q.ult ? 'ult' : B.combo >= 3 ? 'crit' : '');
@@ -983,7 +1075,9 @@ function startBattle(cfg){
       let blocked = false;
       if (B.shield){ B.shield = false; B.blocks++; blocked = true; paintSkills(); await blockMove(); }
       else {
-        await enemyMove(q.ult);
+        B.eAtk = (B.eAtk || 0) + 1;
+        if (B.eAtk % 2 === 0) await enemyBeamMove(q.ult);
+        else await enemyMove(q.ult);
         const hurt = (q.ult ? 28 : 16) * (cfg.canKO ? 1 : .8);
         B.php = cfg.canKO ? Math.max(0, B.php - hurt) : Math.max(8, B.php - hurt); B.lost += hurt; setHP();
         dmgNum(BT.P.img, '-' + Math.round(hurt), 'me');
