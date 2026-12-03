@@ -130,7 +130,7 @@ body.retrying #summaryBox,body.retrying #whoBar,body.retrying .guide>h2,body.ret
 .it{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);line-height:2}
 .it:last-child{border-bottom:none}
 .it .cn,.pct .cn,.lr .cn{flex:none;min-width:28px;height:28px;border-radius:999px;background:var(--brand);color:#fff;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;margin-top:4px;line-height:1}
-.it.example .cn,.pc.example .cn{background:#93cdd4}
+.it.example .cn,.pc.example .cn{background:#1f7480}
 .it.example{color:#5d6878}
 .itb{flex:1;min-width:0}
 .it.conv .itb{line-height:2.1}
@@ -146,7 +146,7 @@ body.retrying #summaryBox,body.retrying #whoBar,body.retrying .guide>h2,body.ret
 .opt.on.bad{background:var(--bad);border-color:var(--bad)}
 .opt.right{border-color:var(--ok);color:var(--ok);background:var(--ok-bg);border-style:dashed}
 .opt:disabled{cursor:default}
-.ch.exm .opt.on{background:#93cdd4;border-color:#93cdd4}
+.ch.exm .opt.on{background:#1f7480;border-color:#1f7480;color:#fff}
 
 /* ô gõ chữ trong câu */
 .gw{display:inline-block;position:relative;vertical-align:middle}
